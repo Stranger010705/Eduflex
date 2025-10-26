@@ -1,23 +1,23 @@
+// models/User.js
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
+  phone: { type: String },
+  role: { type: String, enum: ['student','teacher','admin'], required: true },
   password: { type: String, required: true },
-  role: { type: String, enum: ['admin', 'professor', 'student'], default: 'student' }
-});
+  studentId: { type: String },
+  joinedAt: { type: Date, default: Date.now },
 
-// Hash password before saving
-userSchema.pre('save', async function(next){
-  if(!this.isModified('password')) return next();
-  this.password = await bcrypt.hash(this.password, 10);
-  next();
-});
+  // stats for UI
+  enrolledCoursesCount: { type: Number, default: 0 },
+  pendingAssignmentsCount: { type: Number, default: 0 },
+  averageGrade: { type: Number, default: 0 },
+  overallProgressPct: { type: Number, default: 0 },
 
-// Method to match password
-userSchema.methods.matchPassword = async function(enteredPassword){
-  return await bcrypt.compare(enteredPassword, this.password);
-}
+  resetPasswordToken: String,
+  resetPasswordExpires: Date
+}, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
